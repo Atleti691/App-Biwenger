@@ -7,6 +7,7 @@ from django.db import transaction
 from django.shortcuts import redirect, render
 
 from .models import CambioRegistro, CopaReySorteo, JornadaRegistro, UserAccess
+from .journeys import included_through
 
 ROUNDS = [('Dieciseisavos', (12, 13)), ('Octavos', (14, 15)), ('Cuartos', (16, 17)), ('Semifinales', (18, 19)), ('Final', (36,))]
 GUESTS = [('Primera División', 'Raul C'), ('Segunda División', 'Gabrielix de Asturin')]
@@ -26,7 +27,7 @@ def standings(records, roster, through, awards=None):
     for division, managers in roster.items():
         totals = {manager: {'total': 0, 'app': 0} for manager in managers}
         for (record_division, journey), record in records.items():
-            if record_division != division or not record.cerrada or not (journey <= through or journey in [101, 106] and journey - 100 <= through or journey == 206 and through >= 9):
+            if record_division != division or not record.cerrada or not (journey <= through or journey in included_through(through)):
                 continue
             if journey not in vip_cache:
                 vip_cache[journey] = vip_adjustments_for_journey(journey)

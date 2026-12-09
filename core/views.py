@@ -24,7 +24,7 @@ from .forms import FirstPasswordChangeForm, LoginForm
 from .models import CopaReySorteo, CorreoPenalizacionVIP
 from .models import CambioRegistro, CodigoEmergenciaVIP, ContactoManager, JornadaRegistro, ManagerLiga, PartidoVIP, Sugerencia, UserAccess, VotoPartidoVIP, VotoSugerencia
 from .services.openligadb import get_matches, get_preferred_team_logo, get_team_logo
-from .journeys import journey_label, ordered_journeys
+from .journeys import included_through, journey_label, ordered_journeys
 from .clause_data import missing_clause_details
 
 logger = logging.getLogger(__name__)
@@ -1404,9 +1404,7 @@ def statistics_data(season, jornada, division, mode='round', through=0):
         queryset = queryset.filter(jornada=jornada)
     else:
         if through > 0:
-            postponed = [100 + number for number in (1, 6) if number <= through]
-            if through >= 9:
-                postponed.append(206)
+            postponed = included_through(through)
             queryset = queryset.filter(Q(jornada__lte=through) | Q(jornada__in=postponed))
     records, seen = [], set()
     for record in queryset.order_by('jornada', '-updated_at'):
