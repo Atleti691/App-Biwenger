@@ -4,6 +4,7 @@ from .password_recovery import LeaguePasswordResetConfirmView, LeaguePasswordRes
 from .tournament_assets import tournament_logo
 from .cup import copa_rey
 from .position_evolution import position_evolution, position_evolution_api
+from .manager_radar import manager_radar, manager_radar_api
 from .clause_pdf import clause_pdf
 from .views import league_playoffs
 from .vip_email_tracking import brevo_vip_events
@@ -28,6 +29,8 @@ urlpatterns = [
     path('resumen-jornadas/', journey_summary, name='journey_summary'),
     path('estadisticas/', statistics, name='statistics'),
     path('estadisticas/evolucion/', position_evolution, name='position_evolution'),
+    path('estadisticas/radar/', manager_radar, name='manager_radar'),
+    path('api/estadisticas/radar/', manager_radar_api, name='manager_radar_api'),
     path('api/estadisticas/evolucion/', position_evolution_api, name='position_evolution_api'),
     path('estadisticas/clausulas/pdf/', clause_pdf, name='clause_pdf'),
     path('estadisticas/partidos-vip/', vip_statistics, name='vip_statistics'),
