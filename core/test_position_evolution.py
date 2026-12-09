@@ -48,3 +48,39 @@ class PositionEvolutionTests(TestCase):
         script = html.split('<script>', 1)[1].split('</script>', 1)[0]
         result = subprocess.run(['node', '--check'], input=script, text=True, encoding='utf-8', capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    @skipUnless(shutil.which('node'), 'Node.js no está disponible')
+    def test_selectors_avoid_duplicates_and_reset_on_division_change(self):
+        html = render_to_string('position_evolution.html', {'divisions': [self.division], 'selected_division': self.division})
+        script = html.split('<script>', 1)[1].split('</script>', 1)[0]
+        setup = '''
+const assert = require('assert');
+class Element {
+ constructor() { this.children=[]; this.value=''; this.style={}; this.disabled=false; }
+ replaceChildren() { this.children=[]; }
+ append(...items) { this.children.push(...items); }
+ setAttribute() {}
+}
+const elements = Object.fromEntries(['division','manager-1','manager-2','manager-3','status','chart','table','legend','back'].map(id=>[id,new Element()]));
+elements.division.value='Segunda División';
+global.document={getElementById:id=>elements[id],createElement:()=>new Element(),createElementNS:()=>new Element(),createTextNode:text=>({textContent:text})};
+global.fetch=async()=>({ok:true,json:async()=>({managers:['Ana','Luis','Marta'],journeys:[{label:'Jornada 1',positions:{Ana:1,Luis:2,Marta:3}}]})});
+'''
+        checks = '''
+setTimeout(()=>{
+ const first=elements['manager-1'],second=elements['manager-2'],third=elements['manager-3'];
+ assert.strictEqual(second.disabled,true);
+ first.value='Ana'; first.onchange();
+ assert.strictEqual(second.disabled,false);
+ assert(!second.children.some(option=>option.value==='Ana'));
+ second.value='Luis'; second.onchange();
+ assert(!third.children.some(option=>option.value==='Ana'||option.value==='Luis'));
+ first.value=''; first.onchange();
+ assert.strictEqual(second.disabled,true);
+ assert.strictEqual(second.value,'');
+ elements.division.value='Primera División'; elements.division.onchange();
+ assert.strictEqual(first.value,'');
+},0);
+'''
+        result = subprocess.run(['node'], input=setup + script + checks, text=True, encoding='utf-8', capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
