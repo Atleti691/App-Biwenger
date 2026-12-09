@@ -1399,7 +1399,9 @@ def statistics_data(season, jornada, division, mode='round', through=0):
     """Shared calculation for the web standings and the division's email image."""
     from .cup import cup_awards
     copa_awards = cup_awards(season)
-    queryset = JornadaRegistro.objects.filter(season=season, division=division)
+    # 123 was briefly offered as a separate 23AP in error; preserve any saved
+    # record for recovery but never include it in league totals.
+    queryset = JornadaRegistro.objects.filter(season=season, division=division).exclude(jornada=123)
     if mode != 'general':
         queryset = queryset.filter(jornada=jornada)
     else:

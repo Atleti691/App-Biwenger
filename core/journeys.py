@@ -1,5 +1,5 @@
 POSTPONED = {101: (1, 2), 106: (6, 5), 206: (6, 9),
-             323: (23, 14), 108: (8, 15), 123: (23, 23)}
+             323: (23, 14), 108: (8, 15)}
 
 
 def included_through(number):
@@ -19,8 +19,6 @@ def journey_label(number):
         return 'Jornada 6AP2'
     if number == 323:
         return 'Jornada 23AD'
-    if number == 123:
-        return 'Jornada 23AP'
     if number == 108:
         return 'Jornada 8AP'
     return f'Jornada {POSTPONED[number][0]}AP' if number in POSTPONED else f'Jornada {number}'
