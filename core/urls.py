@@ -3,6 +3,7 @@ from django.urls import path, reverse_lazy
 from .password_recovery import LeaguePasswordResetConfirmView, LeaguePasswordResetForm
 from .tournament_assets import tournament_logo
 from .cup import copa_rey
+from .position_evolution import position_evolution, position_evolution_api
 from .clause_pdf import clause_pdf
 from .views import league_playoffs
 from .vip_email_tracking import brevo_vip_events
@@ -26,6 +27,8 @@ urlpatterns = [
     path('datos/', dashboard, name='dashboard'),
     path('resumen-jornadas/', journey_summary, name='journey_summary'),
     path('estadisticas/', statistics, name='statistics'),
+    path('estadisticas/evolucion/', position_evolution, name='position_evolution'),
+    path('api/estadisticas/evolucion/', position_evolution_api, name='position_evolution_api'),
     path('estadisticas/clausulas/pdf/', clause_pdf, name='clause_pdf'),
     path('estadisticas/partidos-vip/', vip_statistics, name='vip_statistics'),
     path('login/', AppLoginView.as_view(), name='login'),
