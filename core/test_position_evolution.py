@@ -1,7 +1,11 @@
 from unittest.mock import patch
+import shutil
+import subprocess
+from unittest import skipUnless
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.template.loader import render_to_string
 
 from .models import JornadaRegistro, UserAccess
 from .position_evolution import evolution_data
@@ -37,3 +41,10 @@ class PositionEvolutionTests(TestCase):
         response = self.client.get('/estadisticas/evolucion/?division=Segunda%20Divisi%C3%B3n')
         self.assertContains(response, 'Evolución en la clasificación')
         self.assertContains(response, 'Segunda División')
+
+    @skipUnless(shutil.which('node'), 'Node.js no está disponible')
+    def test_browser_script_is_valid_javascript(self):
+        html = render_to_string('position_evolution.html', {'divisions': [self.division], 'selected_division': self.division})
+        script = html.split('<script>', 1)[1].split('</script>', 1)[0]
+        result = subprocess.run(['node', '--check'], input=script, text=True, encoding='utf-8', capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
