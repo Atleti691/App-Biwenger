@@ -1,10 +1,8 @@
-"""A comparable league profile without inventing lost clause details."""
+"""A comparable league profile based on saved scoring totals."""
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import render
 
-from .clause_data import missing_clause_details, normalize_clauses
-from .models import JornadaRegistro
 from .position_evolution import DIVISIONS
 
 
@@ -18,26 +16,12 @@ def radar_data(season, division):
                        'quinielas': rows.get(name, {}).get('bonus', 0),
                        'vip': rows.get(name, {}).get('vip', 0),
                        'torneos': rows.get(name, {}).get('cup', 0),
-                       'clausulas': 0, 'clausulas_incompletas': False}
+                       'clausulas': rows.get(name, {}).get('penalty', 0)}
                 for name in roster}
-    latest = {}
-    for record in JornadaRegistro.objects.filter(season=season, division=division).exclude(jornada=123).order_by('-updated_at', '-id'):
-        latest.setdefault(record.jornada, record)
-    for record in latest.values():
-        missing = {item['manager'] for item in missing_clause_details(record.datos)}
-        for name, row in (record.datos or {}).items():
-            if name not in managers or not isinstance(row, dict):
-                continue
-            try:
-                managers[name]['clausulas'] += len(normalize_clauses(row.get('clauses', [])))
-            except ValueError:
-                missing.add(name)
-            if name in missing:
-                managers[name]['clausulas_incompletas'] = True
 
     keys = ('app', 'quinielas', 'vip', 'clausulas', 'torneos')
     for key in keys:
-        eligible = [row for row in managers.values() if key != 'clausulas' or not row['clausulas_incompletas']]
+        eligible = list(managers.values())
         if not eligible:
             continue
         low, high = min(row[key] for row in eligible), max(row[key] for row in eligible)
