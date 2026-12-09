@@ -14,7 +14,7 @@ from .position_evolution import evolution_data
 class PositionEvolutionTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user('manager', password='testpass')
-        self.access = UserAccess.objects.create(user=self.user, role='viewer')
+        self.access = UserAccess.objects.create(user=self.user, role='viewer', must_change_password=False)
         self.division = 'Segunda División'
 
     def record(self, number, rows, closed=True):
@@ -41,6 +41,17 @@ class PositionEvolutionTests(TestCase):
         response = self.client.get('/estadisticas/evolucion/?division=Segunda%20Divisi%C3%B3n')
         self.assertContains(response, 'Evolución en la clasificación')
         self.assertContains(response, 'Segunda División')
+
+    def test_consultation_menu_has_separate_links(self):
+        self.client.force_login(self.user)
+        response = self.client.get('/?menu=consulta')
+        self.assertContains(response, 'Clasificaciones')
+        self.assertContains(response, 'Evolución por jornada')
+        self.assertContains(response, 'href="/estadisticas/evolucion/"')
+        self.assertContains(response, 'href="/estadisticas/"')
+        response = self.client.get('/estadisticas/')
+        self.assertContains(response, 'Clasificaciones Liga Amigos XI')
+        self.assertNotContains(response, 'id="evolution-link"')
 
     @skipUnless(shutil.which('node'), 'Node.js no está disponible')
     def test_browser_script_is_valid_javascript(self):
